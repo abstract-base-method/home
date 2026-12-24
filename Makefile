@@ -1,4 +1,4 @@
-.PHONY: check setup install update
+.PHONY: check setup install uninstall update
 
 export USER := $(shell id -un)
 STATE_HOME := $(if $(XDG_STATE_HOME),$(XDG_STATE_HOME),$(HOME)/.local/state)
@@ -22,6 +22,9 @@ setup:
 
 install:
 	env home-manager switch --flake .#default --impure
+
+uninstall:
+	@/bin/sh scripts/uninstall.sh
 
 update:
 	@test "$$(git branch --show-current)" = main || { echo "Switch to main before updating." >&2; exit 1; }

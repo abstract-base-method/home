@@ -45,7 +45,25 @@ Nix installation. If Nix is missing, setup stops so you can request it from IT.
 | `make setup` | Install Nix if needed, then add Home Manager, nixfmt-tree, and Statix to your Nix profile. |
 | `make install` | Build and activate the local configuration. |
 | `make update` | Fast-forward a clean `main` from `origin/main` and run `make install` using the updated Makefile. |
+| `make uninstall` | Remove the active standalone Home Manager configuration, all its generations, and Nix. |
 
 Git must track new Nix files for the flake to see them. Use `git add` before
 testing new modules. Updates require a remote named `origin` and use the
 dependency versions recorded in [flake.lock](flake.lock).
+
+## Uninstalling
+
+**On a shared or managed host, use `make uninstall NIX_INSTALL=never`.**
+This removes your standalone Home Manager configuration and the three setup
+tools from your profile while keeping Nix. NixOS always uses this mode.
+
+On a personal machine with the official Nix installer, close programs running
+from Nix and run `make uninstall` as your regular user. Type `uninstall` at the
+prompt to confirm. This deletes **the entire Nix store for all users**, even
+if Nix was installed before setup. It also removes the daemon and build users
+where applicable, your Nix profiles, settings and caches. It may request sudo.
+The Git checkout and personal files outside the managed configuration remain.
+
+Start a new login shell afterwards. On macOS the empty `/nix` mount point
+disappears at the next reboot. For other installers, use `NIX_INSTALL=never`
+and follow that installer's removal instructions.

@@ -27,6 +27,16 @@
     in
     {
       homeConfigurations.default = homes.${builtins.currentSystem};
+      homeConfigurations.uninstall = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.${builtins.currentSystem};
+        modules = [
+          {
+            uninstall = true;
+            home.username = builtins.getEnv "USER";
+            home.homeDirectory = builtins.getEnv "HOME";
+          }
+        ];
+      };
       checks = forEachSystem (system: {
         home = homes.${system}.activationPackage;
       });

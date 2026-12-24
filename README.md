@@ -1,0 +1,51 @@
+<div align="center">
+  <i>
+    <strong>
+      <h1>🏠 Home</h1>
+    </strong>
+    <h6>My personal <a href="https://github.com/nix-community/home-manager">Home Manager</a> setup</h6>
+  </i>
+</div>
+
+This standalone Home Manager flake supports Apple silicon macOS and both
+x86-64 and ARM64 Linux, including NixOS. Make gets the username from `id -un`
+and uses `$HOME` for the home directory. Checks and activation use `--impure`
+so Nix can read those values and select the local platform.
+
+Edit [home.nix](home.nix) to add packages and dotfiles. Keep `home.stateVersion`
+at its initial value unless you've reviewed the migration notes.
+
+## Getting started
+
+Run these commands as your regular user with Git and GNU Make available.
+Setup reuses Nix when available. A fresh Nix installation requires curl and
+may prompt for administrator access.
+
+```sh
+make setup
+make
+make install
+```
+
+On a **managed machine**, use `make setup NIX_INSTALL=never` in place of
+`make setup`. This installs the tools into your user profile using an existing
+Nix installation. If Nix is missing, setup stops so you can request it from IT.
+
+| Host | Setup behavior |
+| --- | --- |
+| Apple silicon Mac | Uses the [official multi-user installer](https://nixos.org/download/) if Nix is missing. |
+| Linux | Installs the daemon on systemd hosts without SELinux. Otherwise it uses the single-user installer. Home Manager enables its generic Linux settings. |
+| NixOS | Uses system Nix and leaves the OS configuration alone. Use this standalone setup only if the NixOS Home Manager module does not already manage the same user. |
+
+## Commands
+
+| Command | Action |
+| --- | --- |
+| `make` | Format Nix files in place, lint with Statix, and build the Home Manager generation without activating it. |
+| `make setup` | Install Nix if needed, then add Home Manager, nixfmt-tree, and Statix to your Nix profile. |
+| `make install` | Build and activate the local configuration. |
+| `make update` | Fast-forward a clean `main` from `origin/main` and run `make install` using the updated Makefile. |
+
+Git must track new Nix files for the flake to see them. Use `git add` before
+testing new modules. Updates require a remote named `origin` and use the
+dependency versions recorded in [flake.lock](flake.lock).

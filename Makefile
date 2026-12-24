@@ -1,0 +1,30 @@
+.PHONY: check setup install update
+
+export USER := $(shell id -un)
+STATE_HOME := $(if $(XDG_STATE_HOME),$(XDG_STATE_HOME),$(HOME)/.local/state)
+# macOS Make 3.81 needs env to look up commands on the updated PATH.
+export PATH := $(PATH):$(HOME)/.nix-profile/bin:$(STATE_HOME)/nix/profile/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin
+
+existing_config := $(NIX_CONFIG)
+define NIX_CONFIG
+$(existing_config)
+extra-experimental-features = nix-command flakes
+endef
+export NIX_CONFIG
+
+check:
+	env nix fmt .
+	env nix run .#statix -- check .
+	env nix flake check --impure
+
+setup:
+	@sh scripts/setup.sh
+
+install:
+	env home-manager switch --flake .#default --impure
+
+update:
+	@test "$$(git branch --show-current)" = main || { echo "Switch to main before updating." >&2; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "Commit or stash changes before updating." >&2; exit 1; }
+	git pull --ff-only origin main
+	$(MAKE) install

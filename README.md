@@ -51,6 +51,26 @@ Git must track new Nix files for the flake to see them. Use `git add` before
 testing new modules. Updates require a remote named `origin` and use the
 dependency versions recorded in [flake.lock](flake.lock).
 
+## Fonts
+
+`make install` installs [Paper Mono](https://github.com/paper-design/paper-mono)
+and sets it as the Fontconfig monospace default, the Neovim GUI font, and
+the terminal font for Ghostty and Rex (macOS). The shell, prompt, and other
+terminal tools inherit their font from the terminal. Restart open terminals
+after activation. For other terminals, select **Paper Mono** in their settings.
+
+[fonts.nix](fonts.nix) manages Ghostty's `~/.config/ghostty/config.ghostty`
+and leaves the legacy `config` file and Neovim's `init.lua` in place.
+
+## Shell prompt
+
+[Starship](starship.nix) uses the shared Eldritch palette in Zsh. Home Manager
+sets `STARSHIP_CONFIG` to `~/.config/starship/home-manager.toml` and leaves
+any existing `~/.config/starship.toml` untouched. Git
+directories show the branch or detached commit and working tree status.
+Jujutsu directories show the bookmark when available, change ID, and status.
+In colocated repositories, the prompt shows only jj.
+
 ## Uninstalling
 
 **On a shared or managed host, use `make uninstall NIX_INSTALL=never`.**

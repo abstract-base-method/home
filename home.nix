@@ -4,6 +4,7 @@
     ./aerospace.nix
     ./btop.nix
     ./delta.nix
+    ./fonts.nix
     ./fzf.nix
     ./gum.nix
     ./jq.nix

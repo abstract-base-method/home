@@ -44,12 +44,49 @@ Nix installation. If Nix is missing, setup stops so you can request it from IT.
 | `make` | Format Nix files in place, lint with Statix, and build the Home Manager generation without activating it. |
 | `make setup` | Install Nix if needed, then add Home Manager, nixfmt-tree, and Statix to your Nix profile. |
 | `make install` | Build and activate the local configuration. |
+| `make nvim-lock` | Import the active Lazy plugin versions and LazyVim settings into this checkout and show the diff. |
 | `make update` | Fast-forward a clean `main` from `origin/main` and run `make install` using the updated Makefile. |
 | `make uninstall` | Remove the active standalone Home Manager configuration, all its generations, and Nix. |
 
 Git must track new Nix files for the flake to see them. Use `git add` before
 testing new modules. Updates require a remote named `origin` and use the
 dependency versions recorded in [flake.lock](flake.lock).
+
+## Neovim
+
+The Nix-wrapped `nvim` defaults to the `nvim-home` profile. It uses the
+[neovim-btw configuration at 1dec921](https://github.com/abstract-base-method/neovim-btw/tree/1dec921d36ea25d73561ae5fe9515bea2b3b860e)
+in [nvim/](nvim/), including the Eldritch theme, dashboard, language extras,
+SourceKit, OpenCode mappings and floating terminal. Your existing
+`~/.config/nvim` and its plugins stay separate. Use `NVIM_APPNAME=nvim nvim`
+to open that profile.
+
+Home Manager links the Lua files and keeps a read-only snapshot of the two
+JSON files under `~/.config/nvim-home/pins/`. Lazy and LazyVim write to regular
+copies one directory up. Activation advances those copies when they still
+match the previous generation and preserves local edits otherwise. The first
+launch needs network access to install lazy.nvim and the plugins at the
+revisions in [lazy-lock.json](nvim/lazy-lock.json).
+
+After `:Lazy update` or `:LazyExtras` finishes, quit Neovim and run the
+following from this repository.
+
+```sh
+make nvim-lock
+# Review the diff, then record the changes you want to keep.
+git add nvim/lazy-lock.json nvim/lazyvim.json
+git commit -m "chore(neovim): update Lazy plugins"
+make install
+```
+
+Lazy records the versions of all installed plugins. The import checks both
+JSON files and stops if it would overwrite newer checkout changes. If the
+versions diverge, compare the writable files with the ones in `nvim/` before
+choosing which to keep. Plugin updates do not require a `flake.lock` change.
+
+On another machine, run `make install` after pulling the changes, then
+`:Lazy restore` and restart Neovim to move existing plugin checkouts to the
+recorded commits. If activation reported local changes, reconcile them first.
 
 ## Git commands
 

@@ -21,7 +21,7 @@ in
     window-title-font-family = ${family}
   '';
 
-  # Keep the user's init.lua available for their own Neovim configuration.
+  # Apply the GUI font before the selected Neovim profile loads its init.lua.
   programs.neovim = {
     sideloadInitLua = true;
     initLua = ''vim.opt.guifont = "${family}"'';

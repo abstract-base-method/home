@@ -1,4 +1,4 @@
-.PHONY: check setup install uninstall update
+.PHONY: check setup install uninstall update nvim-lock
 
 export USER := $(shell id -un)
 STATE_HOME := $(if $(XDG_STATE_HOME),$(XDG_STATE_HOME),$(HOME)/.local/state)
@@ -22,6 +22,9 @@ setup:
 
 install:
 	env home-manager switch --flake .#default --impure
+
+nvim-lock:
+	@sh scripts/nvim-lock.sh
 
 uninstall:
 	@/bin/sh scripts/uninstall.sh

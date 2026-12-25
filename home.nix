@@ -6,6 +6,7 @@
     ./delta.nix
     ./fonts.nix
     ./fzf.nix
+    ./git-commands.nix
     ./gum.nix
     ./jq.nix
     ./jujutsu.nix

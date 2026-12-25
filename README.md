@@ -51,6 +51,27 @@ Git must track new Nix files for the flake to see them. Use `git add` before
 testing new modules. Updates require a remote named `origin` and use the
 dependency versions recorded in [flake.lock](flake.lock).
 
+## Git commands
+
+Home Manager installs four shell commands with [Gum](gum.nix) prompts and
+the shared Eldritch palette.
+
+| Command | Action |
+| --- | --- |
+| `prep-ship` | Review hunks under the current directory, including new files. Choose `feat`, `fix`, `chore`, `vibe`, or `doc`, enter a scope and summary, then confirm a commit such as `feat(shell): add Git helpers`. |
+| `ship-it` | Run `prep-ship`, then confirm a push to the same branch name on the displayed remote. The first push sets an upstream. |
+| `update-it` | Fast-forward the primary branch, switch back and rebase the starting branch onto it. On the primary branch, only pull. |
+| `diff-it` | Show per-file additions and deletions across the repository, grouped by staged, unstaged and new files. Binary files are labeled separately. |
+
+Git's built-in `git add -p` handles hunk selection. [Delta](delta.nix) is
+Git's pager and colors interactive patches. Git skips binary files in patch
+mode, so stage those with `git add` first. The commit includes everything
+already staged. Canceling leaves selected hunks staged. Declining the push
+keeps the commit local.
+
+`update-it` uses the default branch of `origin` (or the only remote), falling
+back to `main` or `master`. Commit or stash tracked changes before running it.
+
 ## Fonts
 
 `make install` installs [Paper Mono](https://github.com/paper-design/paper-mono)

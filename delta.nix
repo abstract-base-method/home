@@ -1,6 +1,14 @@
-{ eldritch, ... }:
 {
-  programs.git.enable = true;
+  config,
+  eldritch,
+  lib,
+  ...
+}:
+{
+  programs.git = {
+    enable = true;
+    settings.core.pager = lib.getExe config.programs.delta.package;
+  };
   programs.delta = {
     enable = true;
     enableGitIntegration = true;

@@ -21,6 +21,10 @@ setup:
 	@sh scripts/setup.sh
 
 install:
+ifeq ($(shell uname -s),Darwin)
+	rebuild=$$(nix build --no-link --print-out-paths .#darwin-rebuild) && \
+		sudo "$$rebuild/bin/darwin-rebuild" switch --flake .#default
+endif
 	env home-manager switch --flake .#default --impure
 
 nvim-lock:

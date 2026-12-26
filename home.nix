@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./aerospace.nix
@@ -18,6 +18,19 @@
   ];
 
   _module.args.eldritch = import ./eldritch.nix;
+
+  # On macOS, nix-darwin manages Nix and schedules system-wide collection.
+  nix = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    package = pkgs.nix;
+    settings.extra-experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    gc = {
+      automatic = true;
+      dates = "23:00";
+    };
+  };
 
   home = {
     username = builtins.getEnv "USER";

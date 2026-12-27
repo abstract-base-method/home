@@ -21,6 +21,18 @@
         "type": "github"
       }
     },
+    "host": {
+      "flake": false,
+      "locked": {
+        "path": "./host.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./host.json",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -58,6 +70,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "host": "host",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs"
       }

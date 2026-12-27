@@ -33,8 +33,6 @@
   };
 
   home = {
-    username = builtins.getEnv "USER";
-    homeDirectory = builtins.getEnv "HOME";
     stateVersion = "26.11";
 
     packages = [
@@ -43,9 +41,4 @@
       pkgs.zip
     ];
   };
-
-  targets.genericLinux.enable =
-    pkgs.stdenv.hostPlatform.isLinux
-    && !(builtins.pathExists "/etc/NIXOS")
-    && !(builtins.pathExists "/run/current-system/nixos-version");
 }

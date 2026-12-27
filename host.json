@@ -1,0 +1,6 @@
+{
+  "system": "aarch64-darwin",
+  "username": "example",
+  "homeDirectory": "/Users/example",
+  "isNixOS": false
+}

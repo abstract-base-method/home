@@ -40,6 +40,28 @@ Restart your terminal after installation.
 On macOS, launchd runs garbage collection system-wide. On Linux, Home Manager
 installs a persistent systemd user timer. Both keep old profile generations.
 
+## Pure evaluation
+
+Checks, installs, and uninstalls use pure flake evaluation. No command needs
+`--impure`. The checked-in `host.json` gives direct Home Manager flake builds
+an example macOS account. Use `make install` to switch your own account.
+To build for your account without activating anything, run
+
+```sh
+sh scripts/with-host.sh home-manager build --flake .#default --no-out-link
+```
+
+Home Manager needs the username and absolute home directory to manage the
+right files. The Nix system selects packages, and Linux hosts need different
+shell settings on NixOS and other distributions. For install and uninstall,
+`scripts/with-host.sh` reads these values once and passes a temporary JSON
+file as the `host` flake input. Nix may warn that it is skipping a lock file
+update. This is expected. The override only applies to that command.
+
+`make check` builds with a fixed example account. To evaluate macOS, Linux,
+and NixOS checks on all supported architectures without building them, run
+`nix flake check --all-systems --no-build`.
+
 ## Development shells
 
 In a project with a flake that provides a default development shell, put

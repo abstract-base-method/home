@@ -84,7 +84,7 @@ fi
     if [ -L "$state/nix/profiles/home-manager" ] ||
         [ -L "/nix/var/nix/profiles/per-user/$USER/home-manager" ] ||
         [ -L "$state/home-manager/gcroots/current-home" ]; then
-        generation=$(nix build --impure --no-link --print-out-paths .#homeConfigurations.uninstall.activationPackage)
+        generation=$(sh scripts/with-host.sh nix build --no-link --print-out-paths .#homeConfigurations.uninstall.activationPackage)
         "$generation/activate"
     fi
     if [ "$mode" = never ]; then

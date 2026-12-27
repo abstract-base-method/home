@@ -15,7 +15,7 @@ export NIX_CONFIG
 check:
 	env nix fmt .
 	env nix run .#statix -- check .
-	env nix flake check --impure
+	env nix flake check
 
 setup:
 	@sh scripts/setup.sh
@@ -25,7 +25,7 @@ ifeq ($(shell uname -s),Darwin)
 	rebuild=$$(nix build --no-link --print-out-paths .#darwin-rebuild) && \
 		sudo "$$rebuild/bin/darwin-rebuild" switch --flake .#default
 endif
-	env home-manager switch --flake .#default --impure
+	sh scripts/with-host.sh home-manager switch --flake .#default
 
 nvim-lock:
 	@sh scripts/nvim-lock.sh

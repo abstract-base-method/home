@@ -10,6 +10,7 @@
     ./gum.nix
     ./jq.nix
     ./jujutsu.nix
+    ./keys.nix
     ./lazygit.nix
     ./neovim.nix
     ./ripgrep.nix

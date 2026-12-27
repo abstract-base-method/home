@@ -14,6 +14,7 @@
 - Zsh with a Starship prompt, the Eldritch theme, and Paper Mono
 - Neovim with LazyVim in a separate `nvim-home` profile
 - Git with Delta, Lazygit, and interactive Git helpers, plus Jujutsu
+- SSH key loading and automatic Git signing with GnuPG
 - Terminal tools including fzf, ripgrep, jq, and btop
 - AeroSpace window tiling on macOS
 
@@ -39,6 +40,32 @@ Restart your terminal after installation.
 
 On macOS, launchd runs garbage collection system-wide. On Linux, Home Manager
 installs a persistent systemd user timer. Both keep old profile generations.
+
+## SSH keys
+
+Run `load-keys` to add OpenSSH and PEM private keys under `~/.ssh` to the
+current SSH agent. It scans subdirectories and skips public keys and config
+files. On macOS, Apple's `ssh-add` also saves passphrases in Keychain.
+On Linux, Home Manager provides an SSH agent for your login session.
+
+## Git signing
+
+Home Manager installs GnuPG and checks your keyring on activation. With one
+usable signing key, Git signs commits, tags, and pushes to remotes that
+support signed pushes. An existing `user.signingKey` takes precedence.
+Without a matching key, Home Manager leaves signing to your own Git settings.
+
+On a fresh machine, import your existing secret key with `gpg --import`
+or create one with `gpg --full-generate-key`. Run `refresh-git-signing` after
+adding or removing keys. Private keys stay out of the Nix store.
+
+If you have several signing keys, choose one by fingerprint in `~/.gitconfig`.
+
+```sh
+gpg --list-secret-keys --fingerprint
+git config --file ~/.gitconfig user.signingKey YOUR_FINGERPRINT
+refresh-git-signing
+```
 
 ## Pure evaluation
 

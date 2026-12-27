@@ -27,6 +27,7 @@ in
       fd
       git
       gnumake
+      go
       nodejs
       opencode
       stdenv.cc

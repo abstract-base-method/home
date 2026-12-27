@@ -22,6 +22,8 @@ setup:
 
 install:
 ifeq ($(shell uname -s),Darwin)
+	# Catch package build failures before switching the system.
+	sh scripts/with-host.sh home-manager build --flake .#default --no-out-link
 	rebuild=$$(nix build --no-link --print-out-paths .#darwin-rebuild) && \
 		sudo "$$rebuild/bin/darwin-rebuild" switch --flake .#default
 endif

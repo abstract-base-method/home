@@ -1,4 +1,6 @@
 local root = vim.fn.stdpath("data") .. "/lazy/"
+-- Keep plugin clones on HTTPS even when Git rewrites https://github.com/ to SSH.
+local github = "https://github.com:443/%s.git"
 
 local function bootstrap(repo)
 	local name = vim.fs.basename(repo)
@@ -8,7 +10,7 @@ local function bootstrap(repo)
 	end
 	local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json"), "\n"))
 	local commit = lock[name].commit
-	local url = "https://github.com/" .. repo .. ".git"
+	local url = github:format(repo)
 	local tmp = path .. ".tmp-" .. vim.fn.getpid()
 	local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--no-checkout", url, tmp })
 	if vim.v.shell_error == 0 then
@@ -27,6 +29,7 @@ bootstrap("LazyVim/LazyVim")
 vim.opt.rtp:prepend(root .. "lazy.nvim")
 
 require("lazy").setup({
+	git = { url_format = github },
 	spec = {
 		-- add LazyVim and import its plugins
 		{ "LazyVim/LazyVim", import = "lazyvim.plugins" },

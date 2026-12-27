@@ -8,7 +8,10 @@
 
   programs.zsh = {
     enable = true;
-    shellAliases.ls = "ls -lashG";
+    shellAliases = {
+      ls = "ls -lashG";
+      vim = "nvim";
+    };
 
     sessionVariables = {
       EDITOR = "nvim";

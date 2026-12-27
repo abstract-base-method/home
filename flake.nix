@@ -7,13 +7,13 @@
       url = "path:./host.json";
       flake = false;
     };
-    nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -58,21 +58,27 @@
         };
       darwin = nix-darwin.lib.darwinSystem {
         modules = [
-          {
-            nixpkgs.hostPlatform = darwinPlatform;
-            system.stateVersion = 6;
-            nix.settings.experimental-features = [
-              "nix-command"
-              "flakes"
-            ];
-            nix.gc = {
-              automatic = true;
-              interval = {
-                Hour = 23;
-                Minute = 0;
+          (
+            { pkgs, ... }:
+            {
+              nixpkgs.hostPlatform = darwinPlatform;
+              system.stateVersion = 6;
+              nix = {
+                package = pkgs.nixVersions.latest;
+                settings.experimental-features = [
+                  "nix-command"
+                  "flakes"
+                ];
+                gc = {
+                  automatic = true;
+                  interval = {
+                    Hour = 23;
+                    Minute = 0;
+                  };
+                };
               };
-            };
-          }
+            }
+          )
         ];
       };
     in

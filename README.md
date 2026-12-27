@@ -13,6 +13,8 @@
 - direnv with nix-direnv for cached development shells in Zsh
 - Zsh with a Starship prompt, the Eldritch theme, and Paper Mono
 - Neovim with LazyVim in a separate `nvim-home` profile
+- OpenAI Codex CLI (`codex`) and OpenCode (`opencode`)
+- Podman for running containers
 - Git with Delta, Lazygit, and interactive Git helpers, plus Jujutsu
 - SSH key loading and automatic Git signing with GnuPG
 - Terminal tools including fzf, ripgrep, jq, and btop
@@ -24,8 +26,9 @@ On Apple silicon Macs or x86-64 and ARM64 Linux (including NixOS), run
 these commands as your regular user with Git and GNU Make installed.
 Setup uses curl to install Nix if needed.
 
-On macOS, `make install` uses sudo to switch to this repo's nix-darwin
-configuration before running Home Manager as your regular user. If you
+On macOS, `make install` builds your Home Manager configuration first. If
+the build succeeds, it uses sudo to switch to this repo's nix-darwin
+configuration, then activates Home Manager as your regular user. If you
 already use nix-darwin, merge your existing system settings into
 `darwinConfigurations.default` in `flake.nix` before switching.
 
@@ -40,6 +43,13 @@ Restart your terminal after installation.
 
 On macOS, launchd runs garbage collection system-wide. On Linux, Home Manager
 installs a persistent systemd user timer. Both keep old profile generations.
+
+## Podman on macOS
+
+Podman uses Apple's virtualization framework through `vfkit` (`applehv`).
+Run `podman machine list` to see existing machines. On a fresh setup, run
+`podman machine init` once. Use `podman machine start` to start a stopped
+machine and `podman info` to check the connection.
 
 ## SSH keys
 

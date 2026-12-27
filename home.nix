@@ -1,4 +1,9 @@
 { lib, pkgs, ... }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  # Exclude the optional krunkit helper. Its gfxstream dependency fails on macOS.
+  podman = if isDarwin then pkgs.podman.override { krunkit.meta.platforms = [ ]; } else pkgs.podman;
+in
 {
   imports = [
     ./aerospace.nix
@@ -20,9 +25,17 @@
 
   _module.args.eldritch = import ./eldritch.nix;
 
+  # Select vfkit instead of Podman's default libkrun provider.
+  xdg.configFile = lib.mkIf isDarwin {
+    "containers/containers.conf.d/10-podman-machine.conf".text = ''
+      [machine]
+      provider = "applehv"
+    '';
+  };
+
   # On macOS, nix-darwin manages Nix and schedules system-wide collection.
   nix = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    package = pkgs.nix;
+    package = pkgs.nixVersions.latest;
     settings.extra-experimental-features = [
       "nix-command"
       "flakes"
@@ -38,6 +51,9 @@
 
     packages = [
       pkgs.cloc
+      pkgs.codex
+      pkgs.opencode
+      podman
       pkgs.redis
       pkgs.zip
     ];

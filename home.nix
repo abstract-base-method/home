@@ -52,6 +52,7 @@ in
     packages = [
       pkgs.cloc
       pkgs.codex
+      pkgs.gh
       pkgs.opencode
       podman
       pkgs.redis

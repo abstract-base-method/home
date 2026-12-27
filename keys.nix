@@ -1,6 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
+  gnupg = config.programs.gpg.package;
   loadKeys = pkgs.writeShellApplication {
     name = "load-keys";
     runtimeInputs = lib.optional isLinux pkgs.openssh;
@@ -12,7 +18,7 @@ let
       pkgs.coreutils
       pkgs.gawk
       pkgs.git
-      pkgs.gnupg
+      gnupg
     ];
     text = builtins.readFile ./scripts/refresh-git-signing.sh;
   };
@@ -26,6 +32,9 @@ in
 
   programs.gpg = {
     enable = true;
+    # Upstream declared 2.5 stable in 2.5.16. Nixpkgs still uses the old name.
+    package =
+      if lib.versionOlder pkgs.gnupg.version "2.5.16" then pkgs.gnupg_25_experimental else pkgs.gnupg;
     # Manage GnuPG and the private directory, but leave existing gpg.conf alone.
     settings = lib.mkForce { };
   };
@@ -37,7 +46,7 @@ in
   };
 
   programs.git = {
-    settings.gpg.openpgp.program = lib.getExe pkgs.gnupg;
+    settings.gpg.openpgp.program = lib.getExe gnupg;
     includes = [ { path = "home-signing.inc"; } ];
   };
 

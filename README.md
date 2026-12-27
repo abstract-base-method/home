@@ -16,6 +16,7 @@
 - OpenAI Codex CLI (`codex`) and OpenCode (`opencode`)
 - Podman for running containers
 - Git with Delta, Lazygit, and interactive Git helpers, plus Jujutsu
+- GitHub CLI (`gh`) with Zsh completions
 - SSH key loading and automatic Git signing with GnuPG
 - Terminal tools including fzf, ripgrep, jq, and btop
 - AeroSpace window tiling on macOS
@@ -39,10 +40,24 @@ make setup
 make install
 ```
 
-Restart your terminal after installation.
+Restart your terminal after installation. Run `gh auth login` to connect a
+GitHub account. Home Manager leaves your GitHub accounts and Git credential
+helpers under your control.
 
 On macOS, launchd runs garbage collection system-wide. On Linux, Home Manager
 installs a persistent systemd user timer. Both keep old profile generations.
+
+## Package updates
+
+`flake.lock` pins the rolling `nixpkgs-unstable` channel so macOS and Linux
+can use current stable tool releases. `releases.nix` pins upstream releases
+when the channel lags or ships a development snapshot. Each override yields
+to Nixpkgs once it packages the same or a newer release. AeroSpace is still
+in public beta, so macOS uses its latest published beta.
+
+To refresh the pins, run `nix flake update`, review the versions and hashes
+in `releases.nix`, then run `make check`. Commit the updated lockfile with
+any changes to the overrides. `make update` installs the pins from this repo.
 
 ## Podman on macOS
 

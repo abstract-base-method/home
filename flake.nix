@@ -33,6 +33,12 @@
         "aarch64-linux"
         "x86_64-linux"
       ];
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          overlays = [ (import ./releases.nix) ];
+        };
       mkHomes =
         {
           system,
@@ -41,7 +47,7 @@
           isNixOS,
         }:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
+          pkgs = pkgsFor system;
           mkHome =
             modules:
             home-manager.lib.homeManagerConfiguration {
@@ -107,11 +113,11 @@
             { nixos = (mkHomes (testHost // { isNixOS = true; })).default.activationPackage; }
         )
       );
-      formatter = forEachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      formatter = forEachSystem (system: (pkgsFor system).nixfmt-tree);
       packages = forEachSystem (
         system:
         {
-          inherit (nixpkgs.legacyPackages.${system}) jq nixfmt-tree statix;
+          inherit (pkgsFor system) jq nixfmt-tree statix;
           home-manager = home-manager.packages.${system}.default;
         }
         // nixpkgs.lib.optionalAttrs (system == darwinPlatform) {

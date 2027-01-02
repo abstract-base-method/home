@@ -80,6 +80,12 @@ in
     env.NIX_LDFLAGS = lib.optionalString prev.stdenv.hostPlatform.isDarwin "-liconv";
   };
 
+  vale = githubRelease prev.vale {
+    version = "3.34.0";
+    hash = "sha256-UFZbaTH9R7aF1q54POrCUn+1UrizVszVgE4hQy0ulPI=";
+    vendorHash = "sha256-4ReECPlORvxcJIkC396ZCWl/AvOT4QZRQG+YZD3Ti1s=";
+  };
+
   vfkit = githubRelease prev.vfkit rec {
     version = "0.6.4";
     hash = "sha256-ay1qzVJpflxszoF6GkQymM/NkEazbC8j5W5lJSvhzX0=";

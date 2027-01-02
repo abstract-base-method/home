@@ -7,6 +7,35 @@
 let
   profile = "nvim-home";
   configDir = "${config.xdg.configHome}/${profile}";
+  vale = pkgs.writeShellScriptBin "vale" ''
+    exec ${lib.getExe pkgs.vale} --cache --no-global "$@"
+  '';
+
+  # Use the INI as the single source of archive URLs and hashes.
+  stylePins = builtins.filter builtins.isList (
+    builtins.split "(https://[^#[:space:]]+[.]zip)#sha256:([0-9a-f]{64})" (
+      builtins.readFile ./nvim/vale.ini
+    )
+  );
+  fetchStyle =
+    pin:
+    pkgs.fetchurl {
+      url = builtins.elemAt pin 0;
+      sha256 = builtins.elemAt pin 1;
+    };
+  valeConfig =
+    assert builtins.length stylePins == 4;
+    pkgs.runCommand "vale-config" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+      mkdir -p "$out/reviewed-styles"
+      cp ${./nvim/vale.ini} "$out/vale.ini"
+      for archive in ${lib.escapeShellArgs (map fetchStyle stylePins)}; do
+        unzip -q "$archive"
+      done
+      # alex wraps its rules in a styles directory.
+      for style in Google Microsoft write-good alex/styles/alex; do
+        mv "$style" "$out/reviewed-styles/"
+      done
+    '';
 in
 {
   programs.neovim = {
@@ -21,6 +50,14 @@ in
       "--set-default"
       "NVIM_APPNAME"
       profile
+      # Prefer the patched Vale and its server over other copies on PATH.
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [
+        vale
+        pkgs.vale-ls
+      ])
     ];
     extraPackages = with pkgs; [
       curl
@@ -39,6 +76,7 @@ in
   xdg.configFile = {
     "${profile}/init.lua".source = ./nvim/init.lua;
     "${profile}/lua".source = ./nvim/lua;
+    "${profile}/vale".source = valeConfig;
     "${profile}/pins/lazy-lock.json".source = ./nvim/lazy-lock.json;
     "${profile}/pins/lazyvim.json".source = ./nvim/lazyvim.json;
   };
